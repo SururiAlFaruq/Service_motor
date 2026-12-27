@@ -228,7 +228,7 @@
     .bnav-btn {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 600; padding: 6px 10px; cursor: pointer;
+      font-size: 10px; font-weight: 600; padding: 6px 8px; cursor: pointer;
     }
     .bnav-btn.active { color: var(--red); }
     .bnav-btn svg { width: 20px; height: 20px; }
@@ -270,6 +270,10 @@
     <button class="nav-btn" data-tab="analitik" onclick="switchTab('analitik')">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
       Analitik
+    </button>
+    <button class="nav-btn" data-tab="gemini" onclick="switchTab('gemini')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      Asisten AI
     </button>
     <button class="nav-btn" data-tab="setelan" onclick="switchTab('setelan')">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -339,6 +343,21 @@
       </div>
     </section>
 
+    <!-- ASISTEN GEMINI -->
+    <section id="view-gemini" class="view">
+      <div class="card" style="display:flex; flex-direction:column; height:calc(100vh - 170px); min-height:420px; padding:14px;">
+        <div id="chatBox" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding-bottom:10px;">
+          <div style="background:#F3F4F6; color:#111827; padding:10px 12px; border-radius:10px; font-size:13px; max-width:85%;">
+            Halo! Gua asisten mekanik CB150R lo. Mau tanya kapan terakhir ganti oli, estimasi servis berikutnya, atau analisa riwayat motor lo? Gas tanya aja.
+          </div>
+        </div>
+        <form onsubmit="askGemini(event)" style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:10px;">
+          <input type="text" id="chatInput" class="form-control" placeholder="Contoh: Kapan gua terakhir ganti aki?" required />
+          <button type="submit" class="btn-primary" id="btnAskAi">Kirim</button>
+        </form>
+      </div>
+    </section>
+
     <!-- SETELAN -->
     <section id="view-setelan" class="view">
       <div class="card">
@@ -380,6 +399,10 @@
     <button class="bnav-btn" data-tab="analitik" onclick="switchTab('analitik')">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
       Analitik
+    </button>
+    <button class="bnav-btn" data-tab="gemini" onclick="switchTab('gemini')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      Asisten
     </button>
     <button class="bnav-btn" data-tab="setelan" onclick="switchTab('setelan')">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -489,7 +512,6 @@
 
     let deferredPrompt = null;
 
-    // Register Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -528,7 +550,7 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
       document.querySelectorAll('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      const titles = { dashboard: 'Ringkasan', riwayat: 'Riwayat Servis', analitik: 'Analitik', setelan: 'Setelan' };
+      const titles = { dashboard: 'Ringkasan', riwayat: 'Riwayat Servis', analitik: 'Analitik', gemini: 'Asisten Mekanik AI', setelan: 'Setelan' };
       document.getElementById('pageTitle').textContent = titles[tab];
       renderAll();
     }
@@ -759,6 +781,44 @@
       } else {
         showToast('Data dihapus');
       }
+    }
+
+    async function askGemini(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const box = document.getElementById('chatBox');
+      const btn = document.getElementById('btnAskAi');
+      const q = input.value.trim();
+      if (!q) return;
+
+      box.innerHTML += `<div style="align-self:flex-end; background:#111827; color:#fff; padding:9px 12px; border-radius:10px; font-size:13px; max-width:85%;">${q}</div>`;
+      input.value = '';
+      btn.disabled = true; btn.textContent = '...';
+      const loadingId = 'ai-load-' + Date.now();
+      box.innerHTML += `<div id="${loadingId}" style="background:#F3F4F6; color:#6B7280; padding:9px 12px; border-radius:10px; font-size:12px; max-width:85%;">Lagi ngecek riwayat servis lo...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'askGemini', question: q })
+        });
+        const data = await res.json();
+        const el = document.getElementById(loadingId);
+        if (data.status === 'ok') {
+          el.style.color = '#111827';
+          el.style.whiteSpace = 'pre-wrap';
+          el.textContent = data.answer;
+        } else {
+          el.textContent = 'Error: ' + (data.message || 'Gagal terhubung ke Gemini.');
+        }
+      } catch (err) {
+        const el = document.getElementById(loadingId);
+        if (el) el.textContent = 'Koneksi gagal. Pastikan internet aktif & sudah re-deploy Apps Script.';
+      }
+      btn.disabled = false; btn.textContent = 'Kirim';
+      box.scrollTop = box.scrollHeight;
     }
 
     function saveApiUrl() {
