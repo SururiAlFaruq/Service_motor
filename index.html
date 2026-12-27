@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>CB150R Garage Logbook</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --border: #E2E5E9;
+      --text: #111827;
+      --muted: #6B7280;
+      --red: #D62828;
+      --red-dark: #B51F1F;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Functional category colors */
+      --oli-bg: #E0F2FE; --oli-fg: #0369A1;
+      --ban-bg: #D1FAE5; --ban-fg: #047857;
+      --rem-bg: #FFE4E6; --rem-fg: #BE123C;
+      --aki-bg: #FEF3C7; --aki-fg: #B45309;
+      --ran-bg: #E0E7FF; --ran-fg: #4338CA;
+      --kel-bg: #FFEDD5; --kel-fg: #C2410C;
+      --lai-bg: #F3F4F6; --lai-fg: #374151;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: 230px;
+      background: #111827;
+      color: #F9FAFB;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid #1F2937;
+      margin-bottom: 16px;
+    }
+    .brand-mark {
+      width: 34px; height: 34px;
+      background: var(--red);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 700; font-size: 13px; color: #fff;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: #9CA3AF; font-family: var(--mono); }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 12px;
+      background: transparent; border: none; border-radius: 8px;
+      color: #9CA3AF; font-size: 13px; font-weight: 500;
+      cursor: pointer; text-align: left; margin-bottom: 4px;
+      transition: all .15s;
+    }
+    .nav-btn:hover { background: #1F2937; color: #F9FAFB; }
+    .nav-btn.active { background: #1F2937; color: #FFFFFF; font-weight: 600; border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; }
+    .nav-btn svg { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: 230px;
+      padding: 20px 24px 96px;
+      max-width: 980px;
+    }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; font-family: var(--mono);
+      padding: 4px 10px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; }
+    .status-dot.off { background: #9CA3AF; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .hero-odo {
+      background: #111827; color: #FFFFFF;
+      border: 1px solid #1F2937;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .odo-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #9CA3AF; margin-bottom: 4px; }
+    .odo-value { font-family: var(--mono); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .odo-unit { font-size: 14px; color: #9CA3AF; font-weight: 500; margin-left: 4px; }
+    .odo-meta { font-size: 12px; color: #9CA3AF; margin-top: 6px; }
+
+    .btn-primary {
+      background: var(--red); color: #fff; border: none;
+      padding: 11px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .15s;
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger {
+      background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;
+      padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Health Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .stat-name { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .stat-sub { font-size: 11px; color: var(--muted); }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 3px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge-ok { background: #D1FAE5; color: #047857; }
+    .badge-warn { background: #FEF3C7; color: #B45309; }
+    .badge-due { background: #FFE4E6; color: #BE123C; }
+
+    /* Category Badges */
+    .cat-Oli { background: var(--oli-bg); color: var(--oli-fg); }
+    .cat-Ban { background: var(--ban-bg); color: var(--ban-fg); }
+    .cat-Rem { background: var(--rem-bg); color: var(--rem-fg); }
+    .cat-Aki { background: var(--aki-bg); color: var(--aki-fg); }
+    .cat-Rantai\/Gir, .cat-Rantai { background: var(--ran-bg); color: var(--ran-fg); }
+    .cat-Kelistrikan { background: var(--kel-bg); color: var(--kel-fg); }
+    .cat-Lainnya { background: var(--lai-bg); color: var(--lai-fg); }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: #111827; color: #fff; border-color: #111827; }
+
+    /* Timeline List */
+    .log-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .log-left { flex: 1; }
+    .log-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .log-item-name { font-size: 14px; font-weight: 600; }
+    .log-meta { font-size: 12px; color: var(--muted); font-family: var(--mono); display: flex; gap: 12px; flex-wrap: wrap; }
+    .log-note { font-size: 12px; color: #4B5563; margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--border); }
+    .log-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .log-odo { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); }
+    .log-diff { font-family: var(--mono); font-size: 11px; color: #0369A1; background: #E0F2FE; padding: 2px 6px; border-radius: 4px; }
+
+    /* Form & Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17,24,39,0.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); width: 100%; max-width: 440px;
+      border-radius: 12px; padding: 20px; border: 1px solid var(--border);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .form-control {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; font-family: var(--sans);
+      background: #fff; color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: #111827; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Tabs */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: #FFFFFF; border-top: 1px solid var(--border);
+      padding: 6px 8px env(safe-area-inset-bottom, 6px);
+      z-index: 40; justify-content: space-around;
+    }
+    .bnav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; padding: 6px 10px; cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--red); }
+    .bnav-btn svg { width: 20px; height: 20px; }
+
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 9px 16px; border-radius: 8px;
+      font-size: 12px; font-weight: 500; display: none; z-index: 100;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 16px 14px 86px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .bottom-nav { display: flex; }
+      .odo-value { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">CB</div>
+      <div>
+        <div class="brand-title">CB150R Logbook</div>
+        <div class="brand-sub">GARAGE TELEMETRY</div>
+      </div>
+    </div>
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Ringkasan
+    </button>
+    <button class="nav-btn" data-tab="riwayat" onclick="switchTab('riwayat')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Riwayat Servis
+    </button>
+    <button class="nav-btn" data-tab="analitik" onclick="switchTab('analitik')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Analitik
+    </button>
+    <button class="nav-btn" data-tab="setelan" onclick="switchTab('setelan')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Setelan
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Ringkasan</h1>
+      <div class="status-pill">
+        <span class="status-dot" id="syncDot"></span>
+        <span id="syncText">Lokal</span>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card hero-odo">
+        <div>
+          <div class="odo-label" id="motorLabel">Honda CB150R Old · Odometer Terakhir</div>
+          <div class="odo-value"><span id="heroOdo">0</span><span class="odo-unit">km</span></div>
+          <div class="odo-meta" id="heroMeta">Belum ada catatan</div>
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Catat Servis
+        </button>
+      </div>
+
+      <div id="installBanner" class="card" style="display:none; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <div style="font-size:13px; font-weight:700;">Install ke Layar Utama HP</div>
+          <div style="font-size:12px; color:var(--muted);">Akses lebih cepat & bisa dibuka offline tanpa browser.</div>
+        </div>
+        <button class="btn-primary" onclick="triggerInstall()">Install</button>
+      </div>
+
+      <div class="grid-3" id="healthGrid"></div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="font-size:14px; font-weight:700;">Servis Terbaru</h2>
+          <button class="btn-secondary" style="padding:5px 10px; font-size:12px;" onclick="switchTab('riwayat')">Lihat Semua</button>
+        </div>
+        <div id="recentLogs"></div>
+      </div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section id="view-riwayat" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <input type="text" id="searchInput" class="form-control" placeholder="Cari item, merek, atau catatan..." oninput="renderHistory()" />
+        <button class="btn-primary" onclick="openAddModal()" style="white-space:nowrap;">+ Tambah</button>
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ANALITIK -->
+    <section id="view-analitik" class="view">
+      <div class="grid-3" id="analyticsCards"></div>
+      <div class="card">
+        <h2 style="font-size:14px; font-weight:700; margin-bottom:12px;">Ringkasan per Kategori</h2>
+        <div id="categoryBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- SETELAN -->
+    <section id="view-setelan" class="view">
+      <div class="card">
+        <h2 style="font-size:14px; font-weight:700; margin-bottom:12px;">Koneksi Backend (Google Apps Script)</h2>
+        <div class="form-group">
+          <label>URL Web App Apps Script</label>
+          <input type="url" id="apiUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button class="btn-primary" onclick="saveApiUrl()">Simpan & Sinkronkan</button>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:14px; font-weight:700; margin-bottom:12px;">Interval Pengingat</h2>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Interval Oli (km)</label>
+            <input type="number" id="setOliKm" class="form-control" value="2000" />
+          </div>
+          <div class="form-group">
+            <label>Interval Oli (hari)</label>
+            <input type="number" id="setOliDays" class="form-control" value="90" />
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="saveIntervals()">Simpan Aturan</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Ringkasan
+    </button>
+    <button class="bnav-btn" data-tab="riwayat" onclick="switchTab('riwayat')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      Riwayat
+    </button>
+    <button class="bnav-btn" data-tab="analitik" onclick="switchTab('analitik')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Analitik
+    </button>
+    <button class="bnav-btn" data-tab="setelan" onclick="switchTab('setelan')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Setelan
+    </button>
+  </nav>
+
+  <!-- Modal Tambah Servis -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0;">Catat Servis Baru</h2>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeAddModal()">✕</button>
+      </div>
+      <form id="addForm" onsubmit="submitLog(event)">
+        <div class="row-2">
+          <div class="form-group">
+            <label>Tanggal *</label>
+            <input type="date" id="fTanggal" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Kategori *</label>
+            <select id="fKategori" class="form-control" required>
+              <option value="Oli">Oli</option>
+              <option value="Ban">Ban</option>
+              <option value="Rem">Rem</option>
+              <option value="Aki">Aki</option>
+              <option value="Rantai/Gir">Rantai/Gir</option>
+              <option value="Kelistrikan">Kelistrikan</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Item / Tindakan *</label>
+          <input type="text" id="fItem" class="form-control" placeholder="Contoh: Ganti Oli SPX 1" required />
+        </div>
+        <div class="form-group">
+          <label>Odometer (km) — Opsional</label>
+          <input type="number" id="fOdo" class="form-control" placeholder="Contoh: 124200" />
+        </div>
+
+        <details style="margin-bottom:14px;">
+          <summary style="font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; padding:4px 0;">+ Detail Tambahan (Biaya, Merek, Catatan)</summary>
+          <div style="margin-top:10px;">
+            <div class="row-2">
+              <div class="form-group">
+                <label>Biaya (Rp)</label>
+                <input type="number" id="fBiaya" class="form-control" placeholder="65000" />
+              </div>
+              <div class="form-group">
+                <label>Merek / Bengkel</label>
+                <input type="text" id="fMerek" class="form-control" placeholder="SPX 1 / AHASS" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Catatan</label>
+              <input type="text" id="fCatatan" class="form-control" placeholder="Keterangan tambahan..." />
+            </div>
+          </div>
+        </details>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" onclick="closeAddModal()">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSaveLog">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzUW76VM-yMnbwWkcHj9RFt55CBsTElN-zdQ-o_gM6pg7tCOlOq50cmb5eCuLv66WsxYw/exec';
+    const SEED_LOGS = [
+      { id:'SRV-023', tanggal:'2026-09-09', kategori:'Rem', item:'Ganti Kampas Rem Belakang', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-022', tanggal:'2026-06-16', kategori:'Oli', item:'Ganti Oli', odometer:122270, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-021', tanggal:'2026-06-16', kategori:'Rem', item:'Ganti Kampas Rem Depan', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-020', tanggal:'2026-04-17', kategori:'Rem', item:'Ganti Kampas Rem Depan', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-019', tanggal:'2026-04-02', kategori:'Oli', item:'Ganti Oli', odometer:121222, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-018', tanggal:'2026-03-18', kategori:'Ban', item:'Ganti Ban Belakang', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-017', tanggal:'2026-03-13', kategori:'Ban', item:'Ganti Ban Depan', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-016', tanggal:'2026-02-03', kategori:'Oli', item:'Ganti Oli', odometer:120214, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-015', tanggal:'2025-12-17', kategori:'Kelistrikan', item:'Ganti Lampu Depan', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-014', tanggal:'2025-09-16', kategori:'Oli', item:'Ganti Oli', odometer:117589, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-013', tanggal:'2025-06-16', kategori:'Aki', item:'Ganti Aki', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-012', tanggal:'2025-06-01', kategori:'Ban', item:'Ganti Ban Belakang', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-011', tanggal:'2025-05-02', kategori:'Oli', item:'Ganti Oli', odometer:116714, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-010', tanggal:'2025-02-24', kategori:'Oli', item:'Ganti Oli', odometer:114472, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-009', tanggal:'2024-12-02', kategori:'Oli', item:'Ganti Oli', odometer:112649, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-008', tanggal:'2024-09-02', kategori:'Oli', item:'Ganti Oli', odometer:110224, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-007', tanggal:'2024-05-17', kategori:'Oli', item:'Ganti Oli', odometer:108766, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-006', tanggal:'2024-01-31', kategori:'Oli', item:'Ganti Oli', odometer:106103, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-005', tanggal:'2024-01-05', kategori:'Ban', item:'Ganti Ban Belakang', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-004', tanggal:'2023-12-18', kategori:'Aki', item:'Ganti Aki', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-003', tanggal:'2023-11-24', kategori:'Oli', item:'Ganti Oli', odometer:104172, biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-002', tanggal:'2023-10-16', kategori:'Rantai/Gir', item:'Ganti Rantai', odometer:'', biaya:'', merek_toko:'', catatan:'' },
+      { id:'SRV-001', tanggal:'2023-10-07', kategori:'Oli', item:'Ganti Oli', odometer:102423, biaya:'', merek_toko:'', catatan:'' }
+    ];
+
+    let state = {
+      logs: JSON.parse(localStorage.getItem('cb_logs') || 'null') || SEED_LOGS,
+      settings: JSON.parse(localStorage.getItem('cb_settings') || 'null') || { motor_name: 'Honda CB150R Old', oli_interval_km: 2000, oli_interval_days: 90, aki_interval_days: 540 },
+      apiUrl: localStorage.getItem('cb_api_url') || DEFAULT_API_URL,
+      filterCat: 'Semua'
+    };
+
+    let deferredPrompt = null;
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+    function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('installBanner').style.display = 'none';
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function fmtNum(n) { return Number(n).toLocaleString('id-ID'); }
+    function fmtDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d + 'T00:00:00');
+      return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function daysSince(d) {
+      const dt = new Date(d + 'T00:00:00');
+      return Math.floor((new Date() - dt) / (1000 * 60 * 60 * 24));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const titles = { dashboard: 'Ringkasan', riwayat: 'Riwayat Servis', analitik: 'Analitik', setelan: 'Setelan' };
+      document.getElementById('pageTitle').textContent = titles[tab];
+      renderAll();
+    }
+
+    async function syncFromCloud() {
+      if (!state.apiUrl) {
+        document.getElementById('syncDot').classList.add('off');
+        document.getElementById('syncText').textContent = 'Offline / Lokal';
+        return;
+      }
+      try {
+        document.getElementById('syncText').textContent = 'Sinkron...';
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getData' })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          state.logs = data.logs;
+          if (data.settings) state.settings = data.settings;
+          localStorage.setItem('cb_logs', JSON.stringify(state.logs));
+          localStorage.setItem('cb_settings', JSON.stringify(state.settings));
+          document.getElementById('syncDot').classList.remove('off');
+          document.getElementById('syncText').textContent = 'Online';
+          renderAll();
+        }
+      } catch (e) {
+        document.getElementById('syncDot').classList.add('off');
+        document.getElementById('syncText').textContent = 'Lokal (Gagal Sync)';
+      }
+    }
+
+    function computeOliDiffs(logs) {
+      const oilLogs = logs.filter(l => l.kategori === 'Oli' && l.odometer !== '').sort((a,b) => a.tanggal.localeCompare(b.tanggal));
+      const map = {};
+      for (let i = 1; i < oilLogs.length; i++) {
+        map[oilLogs[i].id] = Number(oilLogs[i].odometer) - Number(oilLogs[i-1].odometer);
+      }
+      return map;
+    }
+
+    function renderLogCard(l, oilDiffs, showDelete = false) {
+      const diff = oilDiffs[l.id];
+      return `
+        <div class="log-item">
+          <div class="log-left">
+            <div class="log-head">
+              <span class="badge cat-${l.kategori.replace('/', '\\/')}">${l.kategori}</span>
+              <span class="log-item-name">${l.item}</span>
+            </div>
+            <div class="log-meta">
+              <span>${fmtDate(l.tanggal)}</span>
+              ${l.biaya ? `<span>Rp ${fmtNum(l.biaya)}</span>` : ''}
+              ${l.merek_toko ? `<span>${l.merek_toko}</span>` : ''}
+            </div>
+            ${l.catatan ? `<div class="log-note">${l.catatan}</div>` : ''}
+          </div>
+          <div class="log-right">
+            ${l.odometer !== '' ? `<div class="log-odo">${fmtNum(l.odometer)} km</div>` : ''}
+            ${diff > 0 ? `<div class="log-diff">+${fmtNum(diff)} km</div>` : ''}
+            ${showDelete ? `<button class="btn-danger" onclick="deleteLog('${l.id}')">Hapus</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const logs = state.logs;
+      const odoLogs = logs.filter(l => l.odometer !== '');
+      const latestOdo = odoLogs.length ? Math.max(...odoLogs.map(l => Number(l.odometer))) : 0;
+      document.getElementById('heroOdo').textContent = fmtNum(latestOdo);
+      if (logs.length) {
+        document.getElementById('heroMeta').textContent = `Catatan terakhir: ${logs[0].item} (${fmtDate(logs[0].tanggal)})`;
+      }
+
+      const lastOli = logs.find(l => l.kategori === 'Oli');
+      const lastAki = logs.find(l => l.kategori === 'Aki');
+      const lastBanB = logs.find(l => l.kategori === 'Ban' && l.item.toLowerCase().includes('belakang'));
+
+      const oliDays = lastOli ? daysSince(lastOli.tanggal) : 0;
+      const akiDays = lastAki ? daysSince(lastAki.tanggal) : 0;
+      const banDays = lastBanB ? daysSince(lastBanB.tanggal) : 0;
+
+      const oliStatus = oliDays > state.settings.oli_interval_days ? ['badge-due', 'Waktunya Ganti'] : (oliDays > 60 ? ['badge-warn', 'Segera Cek'] : ['badge-ok', 'Aman']);
+      const akiStatus = akiDays > state.settings.aki_interval_days ? ['badge-due', 'Waspada'] : ['badge-ok', 'Sehat'];
+
+      document.getElementById('healthGrid').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-name">Oli Mesin</span><span class="badge ${oliStatus[0]}">${oliStatus[1]}</span></div>
+          <div class="stat-val">${oliDays} hari</div>
+          <div class="stat-sub">Terakhir: ${lastOli ? fmtDate(lastOli.tanggal) : '-'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-name">Aki</span><span class="badge ${akiStatus[0]}">${akiStatus[1]}</span></div>
+          <div class="stat-val">${Math.floor(akiDays / 30)} bln</div>
+          <div class="stat-sub">Terakhir: ${lastAki ? fmtDate(lastAki.tanggal) : '-'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-name">Ban Belakang</span><span class="badge badge-ok">Terpantau</span></div>
+          <div class="stat-val">${Math.floor(banDays / 30)} bln</div>
+          <div class="stat-sub">Terakhir: ${lastBanB ? fmtDate(lastBanB.tanggal) : '-'}</div>
+        </div>
+      `;
+
+      const diffs = computeOliDiffs(logs);
+      document.getElementById('recentLogs').innerHTML = logs.slice(0, 5).map(l => renderLogCard(l, diffs, false)).join('');
+    }
+
+    function renderHistory() {
+      const cats = ['Semua', 'Oli', 'Ban', 'Rem', 'Aki', 'Rantai/Gir', 'Kelistrikan', 'Lainnya'];
+      document.getElementById('filterChips').innerHTML = cats.map(c =>
+        `<button class="chip ${state.filterCat === c ? 'active' : ''}" onclick="setFilter('${c}')">${c}</button>`
+      ).join('');
+
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = state.logs.filter(l => {
+        const matchCat = state.filterCat === 'Semua' || l.kategori === state.filterCat;
+        const matchQ = !q || l.item.toLowerCase().includes(q) || l.merek_toko.toLowerCase().includes(q) || l.catatan.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const diffs = computeOliDiffs(state.logs);
+      document.getElementById('historyList').innerHTML = filtered.length
+        ? filtered.map(l => renderLogCard(l, diffs, true)).join('')
+        : '<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">Tidak ada data yang cocok.</div>';
+    }
+
+    function renderAnalytics() {
+      const diffs = Object.values(computeOliDiffs(state.logs)).filter(d => d > 0);
+      const avgOli = diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length) : 0;
+      const totalBiaya = state.logs.reduce((s, l) => s + (Number(l.biaya) || 0), 0);
+
+      document.getElementById('analyticsCards').innerHTML = `
+        <div class="stat-card"><div class="stat-name">Total Catatan</div><div class="stat-val" style="margin-top:6px;">${state.logs.length}</div><div class="stat-sub">Sejak Okt 2023</div></div>
+        <div class="stat-card"><div class="stat-name">Rata-rata Ganti Oli</div><div class="stat-val" style="margin-top:6px;">${fmtNum(avgOli)} km</div><div class="stat-sub">Dari ${diffs.length} interval</div></div>
+        <div class="stat-card"><div class="stat-name">Total Biaya Tercatat</div><div class="stat-val" style="margin-top:6px;">Rp ${fmtNum(totalBiaya)}</div><div class="stat-sub">Nominal &gt; 0 saja</div></div>
+      `;
+
+      const counts = {};
+      state.logs.forEach(l => counts[l.kategori] = (counts[l.kategori] || 0) + 1);
+      document.getElementById('categoryBreakdown').innerHTML = Object.entries(counts)
+        .sort((a,b) => b[1] - a[1])
+        .map(([k,v]) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <span class="badge cat-${k.replace('/', '\\/')}">${k}</span>
+            <span style="font-family:var(--mono); font-weight:700;">${v} kali</span>
+          </div>
+        `).join('');
+    }
+
+    function setFilter(c) { state.filterCat = c; renderHistory(); }
+    function renderAll() {
+      renderDashboard();
+      renderHistory();
+      renderAnalytics();
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      document.getElementById('setOliKm').value = state.settings.oli_interval_km;
+      document.getElementById('setOliDays').value = state.settings.oli_interval_days;
+    }
+
+    function openAddModal() {
+      document.getElementById('fTanggal').value = new Date().toISOString().slice(0,10);
+      document.getElementById('addModal').classList.add('open');
+    }
+    function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+    async function submitLog(e) {
+      e.preventDefault();
+      const newLog = {
+        tanggal: document.getElementById('fTanggal').value,
+        kategori: document.getElementById('fKategori').value,
+        item: document.getElementById('fItem').value.trim(),
+        odometer: document.getElementById('fOdo').value === '' ? '' : Number(document.getElementById('fOdo').value),
+        biaya: document.getElementById('fBiaya').value === '' ? '' : Number(document.getElementById('fBiaya').value),
+        merek_toko: document.getElementById('fMerek').value.trim(),
+        catatan: document.getElementById('fCatatan').value.trim()
+      };
+
+      const btn = document.getElementById('btnSaveLog');
+      btn.textContent = 'Menyimpan...'; btn.disabled = true;
+
+      if (state.apiUrl) {
+        try {
+          const res = await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'addLog', data: newLog })
+          });
+          const data = await res.json();
+          if (data.status === 'ok') {
+            state.logs = data.logs;
+            localStorage.setItem('cb_logs', JSON.stringify(state.logs));
+            showToast('Tersimpan ke Google Sheets');
+          }
+        } catch (err) {
+          newLog.id = 'LOC-' + Date.now();
+          state.logs.unshift(newLog);
+          localStorage.setItem('cb_logs', JSON.stringify(state.logs));
+          showToast('Tersimpan lokal (offline)');
+        }
+      } else {
+        newLog.id = 'LOC-' + Date.now();
+        state.logs.unshift(newLog);
+        localStorage.setItem('cb_logs', JSON.stringify(state.logs));
+        showToast('Tersimpan di memori lokal');
+      }
+
+      btn.textContent = 'Simpan Data'; btn.disabled = false;
+      document.getElementById('addForm').reset();
+      closeAddModal();
+      renderAll();
+    }
+
+    async function deleteLog(id) {
+      if (!confirm('Hapus catatan servis ini?')) return;
+      state.logs = state.logs.filter(l => l.id !== id);
+      localStorage.setItem('cb_logs', JSON.stringify(state.logs));
+      renderAll();
+      if (state.apiUrl && !id.startsWith('LOC-')) {
+        try {
+          await fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteLog', id })
+          });
+          showToast('Data dihapus dari Google Sheets');
+        } catch (e) { showToast('Dihapus lokal'); }
+      } else {
+        showToast('Data dihapus');
+      }
+    }
+
+    function saveApiUrl() {
+      state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem('cb_api_url', state.apiUrl);
+      syncFromCloud();
+      showToast('URL disimpan, menyinkronkan...');
+    }
+
+    async function saveIntervals() {
+      state.settings.oli_interval_km = Number(document.getElementById('setOliKm').value || 2000);
+      state.settings.oli_interval_days = Number(document.getElementById('setOliDays').value || 90);
+      localStorage.setItem('cb_settings', JSON.stringify(state.settings));
+      renderAll();
+      if (state.apiUrl) {
+        await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updateSettings', settings: state.settings })
+        }).catch(() => {});
+      }
+      showToast('Aturan pengingat disimpan');
+    }
+
+    renderAll();
+    syncFromCloud();
+  </script>
+</body>
+</html>

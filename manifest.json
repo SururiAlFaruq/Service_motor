@@ -1,0 +1,22 @@
+{
+  "name": "CB150R Garage Logbook",
+  "short_name": "CB150R Log",
+  "description": "Catatan servis, odometer, dan pengingat perawatan Honda CB150R Old.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#111827",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23111827'/%3E%3Cpath d='M40 120h112l-18-44H58L40 120z' fill='none' stroke='%23D62828' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='66' cy='124' r='16' fill='%23111827' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ccircle cx='126' cy='124' r='16' fill='%23111827' stroke='%23FFFFFF' stroke-width='8'/%3E%3Ctext x='96' y='62' font-family='sans-serif' font-weight='bold' font-size='22' fill='%23FFFFFF' text-anchor='middle'%3ECB150R%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23111827'/%3E%3Cpath d='M106 320h300l-48-118H154L106 320z' fill='none' stroke='%23D62828' stroke-width='26' stroke-linejoin='round'/%3E%3Ccircle cx='176' cy='330' r='42' fill='%23111827' stroke='%23FFFFFF' stroke-width='22'/%3E%3Ccircle cx='336' cy='330' r='42' fill='%23111827' stroke='%23FFFFFF' stroke-width='22'/%3E%3Ctext x='256' y='166' font-family='sans-serif' font-weight='bold' font-size='58' fill='%23FFFFFF' text-anchor='middle'%3ECB150R%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
