@@ -565,6 +565,7 @@
         document.getElementById('syncText').textContent = 'Sinkron...';
         const res = await fetch(state.apiUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'getData' })
         });
@@ -577,6 +578,9 @@
           document.getElementById('syncDot').classList.remove('off');
           document.getElementById('syncText').textContent = 'Online';
           renderAll();
+        } else {
+          document.getElementById('syncDot').classList.add('off');
+          document.getElementById('syncText').textContent = 'Error API';
         }
       } catch (e) {
         document.getElementById('syncDot').classList.add('off');
@@ -736,6 +740,7 @@
         try {
           const res = await fetch(state.apiUrl, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'addLog', data: newLog })
           });
@@ -773,6 +778,7 @@
         try {
           await fetch(state.apiUrl, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'deleteLog', id })
           });
@@ -801,6 +807,7 @@
       try {
         const res = await fetch(state.apiUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'askGemini', question: q })
         });
@@ -815,7 +822,7 @@
         }
       } catch (err) {
         const el = document.getElementById(loadingId);
-        if (el) el.textContent = 'Koneksi gagal. Pastikan internet aktif & sudah re-deploy Apps Script.';
+        if (el) el.textContent = 'Detail Error: ' + err.message;
       }
       btn.disabled = false; btn.textContent = 'Kirim';
       box.scrollTop = box.scrollHeight;
@@ -836,6 +843,7 @@
       if (state.apiUrl) {
         await fetch(state.apiUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'updateSettings', settings: state.settings })
         }).catch(() => {});
